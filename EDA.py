@@ -2,11 +2,19 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Load dataset
+# Set seaborn style
+sns.set(style="whitegrid")
+
+# ------------------------
+# LOAD DATASET
+# ------------------------
 df = pd.read_csv("titanic.csv")
 
-# Basic info
+# Dataset information
+print("Dataset Information:")
 print(df.info())
+
+print("\nStatistical Summary:")
 print(df.describe())
 
 # ------------------------
@@ -14,40 +22,55 @@ print(df.describe())
 # ------------------------
 
 # Fill missing Age with median
-df["Age"].fillna(df["Age"].median(), inplace=True)
+df["Age"] = df["Age"].fillna(df["Age"].median())
 
 # Fill missing Embarked with mode
-df["Embarked"].fillna(df["Embarked"].mode()[0], inplace=True)
+df["Embarked"] = df["Embarked"].fillna(df["Embarked"].mode()[0])
 
-# Drop Cabin column (too many missing values)
-df.drop(columns=["Cabin"], inplace=True)
+# Drop Cabin column
+df = df.drop(columns=["Cabin"])
 
 # ------------------------
 # EXPLORATORY DATA ANALYSIS
 # ------------------------
 
-# 1. Survival count
+# 1. Survival Count
+plt.figure(figsize=(6, 4))
 sns.countplot(x="Survived", data=df)
 plt.title("Survival Count")
+plt.xlabel("Survived (0 = No, 1 = Yes)")
+plt.ylabel("Number of Passengers")
 plt.show()
 
 # 2. Survival by Gender
+plt.figure(figsize=(6, 4))
 sns.countplot(x="Sex", hue="Survived", data=df)
 plt.title("Survival by Gender")
+plt.xlabel("Gender")
+plt.ylabel("Count")
+plt.legend(title="Survived")
 plt.show()
 
 # 3. Survival by Passenger Class
+plt.figure(figsize=(6, 4))
 sns.countplot(x="Pclass", hue="Survived", data=df)
 plt.title("Survival by Passenger Class")
+plt.xlabel("Passenger Class")
+plt.ylabel("Count")
+plt.legend(title="Survived")
 plt.show()
 
-# 4. Age distribution
+# 4. Age Distribution
+plt.figure(figsize=(7, 5))
 sns.histplot(df["Age"], bins=30, kde=True)
-plt.title("Age Distribution")
+plt.title("Age Distribution of Passengers")
+plt.xlabel("Age")
+plt.ylabel("Frequency")
 plt.show()
 
-# 5. Correlation heatmap
+# 5. Correlation Heatmap
 plt.figure(figsize=(8, 6))
-sns.heatmap(df.corr(numeric_only=True), annot=True, cmap="coolwarm")
+correlation_matrix = df.corr(numeric_only=True)
+sns.heatmap(correlation_matrix, annot=True, cmap="coolwarm", linewidths=0.5)
 plt.title("Correlation Heatmap")
 plt.show()
